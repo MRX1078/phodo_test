@@ -4,11 +4,24 @@ import RuIcon from '@shared/assets/img/ru.svg?react';
 import EnIcon from '@shared/assets/img/en.svg?react';
 import LockIcon from '@shared/assets/img/lock.svg?react';
 import CloseIcon from '@shared/assets/img/xcross.svg?react';
+import TrashIcon from '@shared/assets/img/trash.svg?react';
+import EyeIcon from '@shared/assets/img/eye.svg?react';
+import PlusIcon from '@shared/assets/img/plus.svg?react';
+import MinusIcon from '@shared/assets/img/minus.svg?react';
 import cn from 'classnames';
-import React, { useCallback } from 'react';
+import React from 'react';
 
 /** Типы */
-export type IconType = 'settings' | 'en' | 'ru' | 'lock' | 'close';
+export type IconType =
+  | 'settings'
+  | 'en'
+  | 'ru'
+  | 'lock'
+  | 'close'
+  | 'trash'
+  | 'eye'
+  | 'plus'
+  | 'minus';
 
 /** Пропсы компонента */
 interface IconProps {
@@ -36,6 +49,10 @@ const iconMap: Record<IconType, React.FC<React.SVGProps<SVGSVGElement>>> = {
   ru: RuIcon,
   lock: LockIcon,
   close: CloseIcon,
+  trash: TrashIcon,
+  eye: EyeIcon,
+  plus: PlusIcon,
+  minus: MinusIcon,
 };
 
 export const Icon: React.FC<IconProps> = ({

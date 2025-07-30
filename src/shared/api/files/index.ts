@@ -6,10 +6,11 @@ const filesApi = {
    * Загрузка файла
    * @param file - Файл для загрузки
    */
-  upload: (file: File): Promise<FileUploadResponse> => {
+  upload: (files: File[]): Promise<FileUploadResponse> => {
     const formData = new FormData();
-    formData.append('file', file);
-
+    for (let i = 0; i < files.length; i++) {
+      formData.append('files', files[i]);
+    }
     return apiInstance.post('/api/files/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

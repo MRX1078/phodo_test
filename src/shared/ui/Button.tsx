@@ -18,9 +18,10 @@ export interface ButtonProps {
   variant?: 'solid' | 'bordered';
   size?: 'sm' | 'md' | 'lg';
   radius?: 'sm' | 'md' | 'lg';
+  disabled?: boolean;
   className?: string;
   children?: React.ReactNode;
-  onPress?: () => void;
+  onClick?: () => void;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -30,6 +31,7 @@ export const Button: React.FC<ButtonProps> = ({
   color = 'primary',
   startContentIcon,
   className = '',
+  disabled = false,
   children,
   ...props
 }) => {
@@ -41,7 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
       className={cn(
         selected.bg,
         selected.text,
-        `flex h-[72px] items-center justify-center gap-2 self-stretch p-4 rounded-2xl`,
+        `flex h-[72px] items-center justify-center gap-2 self-stretch rounded-2xl p-4`,
         className,
       )}
     >

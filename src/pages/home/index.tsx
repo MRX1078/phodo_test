@@ -1,8 +1,10 @@
+import { OfferModal } from '@features/offer';
 import { ServiceType } from '@shared/types';
 import { Button, Icon } from '@shared/ui';
 import { Modal } from '@shared/ui/Modal';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 interface ServiceItem {
   id: number;
   name: string;
@@ -11,51 +13,53 @@ interface ServiceItem {
 }
 export const HomePage: React.FC = () => {
   const { t } = useTranslation('common');
+  const navigate = useNavigate();
   const [data, setData] = useState<ServiceItem[]>([
     {
       id: 1,
-      name: 'Черно-белая печать',
+      name: 'blackWhite',
       price: 48,
       service_type: ServiceType.document_print,
     },
     {
       id: 2,
-      name: 'Цветная печать',
+      name: 'color',
       price: 48,
       service_type: ServiceType.document_print,
     },
     {
       id: 3,
-      name: 'Копирование',
+      name: 'copy',
       price: 48,
-      service_type: ServiceType.document_print,
+      service_type: ServiceType.copy,
     },
     {
       id: 4,
-      name: 'Фотопечать',
+      name: 'photo',
       price: 48,
       service_type: ServiceType.photo_print,
     },
     {
       id: 5,
-      name: 'Сканирование',
+      name: 'scan',
       price: 48,
-      service_type: ServiceType.document_print,
+      service_type: ServiceType.scan,
     },
     {
       id: 6,
-      name: 'Фото на документы',
+      name: 'photo_id',
       price: 48,
       service_type: ServiceType.photo_id,
     },
     {
       id: 7,
-      name: 'Полароидная печать',
+      name: 'polaroid',
       price: 48,
       service_type: ServiceType.polaroid_print,
     },
   ]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
   const [rows, setRows] = useState<ServiceItem[][]>([]);
   const [selectedService, setSelectedService] = useState<ServiceType>(
     ServiceType.document_print,
@@ -77,7 +81,11 @@ export const HomePage: React.FC = () => {
   }, [data]);
   const handleSelectService = (service: ServiceType) => {
     setSelectedService(service);
-    setIsModalOpen(true);
+    setIsInfoModalOpen(true);
+  };
+  const handleGoOffer = () => {
+    setIsInfoModalOpen(false);
+    setIsOfferModalOpen(true);
   };
   return (
     <>
@@ -113,9 +121,11 @@ export const HomePage: React.FC = () => {
                     <h4
                       className={`text-white ${row.length === 2 ? 'w-[262px] text-[40px]' : 'w-[170px] text-2xl'} wrap-normal`}
                     >
-                      {item.name}
+                      {t(`home.services.${item.name}`)}
                     </h4>
-                    <p className="text-grey-64">от {item.price} рублей</p>
+                    <p className="text-grey-64">
+                      {t('home.price.from')} {item.price} {t('home.price.rub')}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -130,9 +140,9 @@ export const HomePage: React.FC = () => {
         </p>
       </div>
       <Modal
-        isOpen={isModalOpen}
+        isOpen={isInfoModalOpen}
         onClose={() => {
-          setIsModalOpen(false);
+          setIsInfoModalOpen(false);
           setSelectedService(ServiceType.document_print);
         }}
       >
@@ -167,11 +177,17 @@ export const HomePage: React.FC = () => {
               className="absolute top-0 right-0"
             />
           </div>
-          <Button color="primary" className="text-xl">
+          <Button color="primary" className="text-xl" onClick={handleGoOffer}>
             {t('continue')}
           </Button>
         </div>
       </Modal>
+      <OfferModal
+        machineId={1}
+        isOpen={isOfferModalOpen}
+        onClose={() => setIsOfferModalOpen(false)}
+        service={selectedService}
+      />
     </>
   );
 };

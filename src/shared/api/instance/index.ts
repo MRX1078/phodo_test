@@ -12,7 +12,7 @@ const apiInstance = axios.create({
 apiInstance.interceptors.request.use((config) => {
   const token = cookies.get('token');
   if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+    config.headers.Authorization = `Bearer ${import.meta.env.VITE_API_TOKEN}`;
   }
   return config;
 });

@@ -1,4 +1,4 @@
-export { FilesApi } from './files';
-export { ServicesApi } from './services';
-export { PricesApi } from './prices';
-export { OrdersApi } from './orders';
+export { filesApi } from './files';
+export { servicesApi } from './services';
+export { pricesApi } from './prices';
+export { ordersApi } from './orders';
