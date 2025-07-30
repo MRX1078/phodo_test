@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28">
+  <foreignObject width="60" height="60" x="-16" y="-16">
+    <div xmlns="http://www.w3.org/1999/xhtml" clip-path="url(#a)" style="backdrop-filter:blur(8px);height:100%;width:100%"/>
+  </foreignObject>
+  <g data-figma-bg-blur-radius="16">
+    <rect width="28" height="28" fill="#fff" fill-opacity=".16" rx="14"/>
+    <path fill="#fff" d="M20 14.857h-5.143V20h-1.714v-5.143H8v-1.714h5.143V8h1.714v5.143H20v1.714Z"/>
+  </g>
+  <defs>
+    <clipPath id="a" transform="translate(16 16)">
+      <rect width="28" height="28" rx="14"/>
+    </clipPath>
+  </defs>
+</svg>
