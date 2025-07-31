@@ -128,13 +128,15 @@ export const PayModal: React.FC<OfferModalProps> = ({ onClose, isOpen }) => {
       )}
       {step === 3 && selectedPaymentMethod === 'sbp' && orderNumber && (
         <div className="flex h-full w-full flex-col items-center justify-center">
-          <QRCode
-            value={toQR}
-            size={256}
-            bgColor="#ffffff"
-            fgColor="#000000"
-            level="Q" // Уровень коррекции ошибок (L, M, Q, H)
-          />
+          <div className="flex items-center justify-center p-[50px]">
+            <QRCode
+              value={toQR}
+              size={250}
+              bgColor="#ffffff"
+              fgColor="#000000"
+              level="Q" // Уровень коррекции ошибок (L, M, Q, H)
+            />
+          </div>
           <Button onClick={() => handleImitationPay(orderNumber.toString())}>
             ИМИТАЦИЯ ОПЛАТЫ
           </Button>
@@ -142,27 +144,38 @@ export const PayModal: React.FC<OfferModalProps> = ({ onClose, isOpen }) => {
       )}
       {step === 3 && selectedPaymentMethod === 'card' && orderNumber && (
         <div className="flex h-full w-full items-center justify-center">
-          <img src="/src/shared/assets/img/check.png" alt="check icon" />
+          <img
+            src="/src/shared/assets/img/check.png"
+            alt="check icon"
+            className="h-auto w-32"
+          />
           <h3 className="text-[40px]">{t('payModal.step3.title')}</h3>
           <Button onClick={() => handleImitationPay(orderNumber.toString())}></Button>
         </div>
       )}
       {step === 4 && (
         <div className="flex flex-col">
-          <img src="/src/shared/assets/img/check.png" alt="check icon" />
-          <h4 className="text-2xl">Оплата прошла успешно</h4>
+          <img
+            src="/src/shared/assets/img/check.png"
+            alt="check icon"
+            className="h-auto w-32"
+          />
+          <h4 className="text-2xl">Оплата прошла успешно!</h4>
         </div>
       )}
       {step === 5 && (
         <div className="flex flex-col items-center gap-12">
           <div className="flex flex-col items-center gap-6">
-            <QRCode
-              value={lastQR}
-              size={350}
-              bgColor="#ffffff"
-              fgColor="#000000"
-              level="Q" // Уровень коррекции ошибок (L, M, Q, H)
-            />
+            <div className="flex items-center justify-center p-[50px]">
+              <QRCode
+                value={lastQR}
+                size={250}
+                bgColor="#ffffff"
+                fgColor="#000000"
+                level="Q" // Уровень коррекции ошибок (L, M, Q, H)
+              />
+            </div>
+
             <div className="flex flex-col items-center gap-4">
               <h3 className="text-[40px]">Твой заказ оформлен</h3>
               <span className="text-gray-64 text-2xl">ID: {orderNumber}</span>
@@ -183,13 +196,15 @@ export const PayModal: React.FC<OfferModalProps> = ({ onClose, isOpen }) => {
       {/* {step === 5 && paymentStatus === 'failed' && (
         <div className="flex flex-col items-center gap-12">
           <div className="flex flex-col items-center gap-6">
-            <QRCode
-              value={lastQR}
-              size={350}
-              bgColor="#ffffff"
-              fgColor="#000000"
-              level="Q" // Уровень коррекции ошибок (L, M, Q, H)
-            />
+             <div className="flex items-center justify-center p-[50px]">
+              <QRCode
+                value={lastQR}
+                size={250}
+                bgColor="#ffffff"
+                fgColor="#000000"
+                level="Q" // Уровень коррекции ошибок (L, M, Q, H)
+              />
+            </div>
             <div className="flex flex-col items-center gap-4">
               <h3 className="text-[40px]">Произошла ошибка!</h3>
               <span className="text-gray-64 text-2xl">ID: {orderNumber}</span>
