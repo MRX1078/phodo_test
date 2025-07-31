@@ -1,6 +1,5 @@
 export enum DocumentFormat {
   'A4' = 'A4',
-  'A5' = 'A5',
 }
 export enum PhototFormat {
   '10x15' = '10x15',
@@ -53,7 +52,7 @@ export interface ErrorResponse {
 }
 
 export interface FileData {
-  file_id: number;
+  file_id: number | string;
   pages: string;
   total_pages: number;
   copies: number;

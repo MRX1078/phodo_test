@@ -8,6 +8,7 @@ import TrashIcon from '@shared/assets/img/trash.svg?react';
 import EyeIcon from '@shared/assets/img/eye.svg?react';
 import PlusIcon from '@shared/assets/img/plus.svg?react';
 import MinusIcon from '@shared/assets/img/minus.svg?react';
+import ArrowIcon from '@shared/assets/img/arrow.svg?react';
 import cn from 'classnames';
 import React from 'react';
 
@@ -21,7 +22,8 @@ export type IconType =
   | 'trash'
   | 'eye'
   | 'plus'
-  | 'minus';
+  | 'minus'
+  | 'arrow';
 
 /** Пропсы компонента */
 interface IconProps {
@@ -53,6 +55,7 @@ const iconMap: Record<IconType, React.FC<React.SVGProps<SVGSVGElement>>> = {
   eye: EyeIcon,
   plus: PlusIcon,
   minus: MinusIcon,
+  arrow: ArrowIcon,
 };
 
 export const Icon: React.FC<IconProps> = ({
@@ -80,10 +83,9 @@ export const Icon: React.FC<IconProps> = ({
       aria-label={ariaLabel}
       tabIndex={onClick ? 0 : undefined}
       className={cn(
-        `inline-flex items-center justify-center select-none`,
+        `inline-flex items-center justify-center overflow-hidden select-none`,
         {
           'cursor-pointer': onClick,
-          'focus:ring-opacity-50 focus:ring-2 focus:outline-none': onClick,
         },
         className,
       )}
@@ -94,7 +96,7 @@ export const Icon: React.FC<IconProps> = ({
         border: border ? '2px solid' : 'none',
         borderColor: active ? activeColor : color,
         padding: border ? '10px' : '0',
-        borderRadius: '20px',
+       
         touchAction: 'manipulation', // Оптимизация для мобильных устройств
       }}
       onClick={onClick}

@@ -41,9 +41,11 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       {...props}
       className={cn(
+        disabled ? 'pointer-events-none opacity-50' : '',
         selected.bg,
         selected.text,
         `flex h-[72px] items-center justify-center gap-2 self-stretch rounded-2xl p-4`,
+
         className,
       )}
     >

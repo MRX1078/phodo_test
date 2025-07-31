@@ -5,9 +5,15 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
+  haveCloseBtn?: boolean;
 }
 
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
+export const Modal: React.FC<ModalProps> = ({
+  isOpen,
+  onClose,
+  children,
+  haveCloseBtn = true,
+}) => {
   const [isVisible, setIsVisible] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
 
@@ -52,19 +58,21 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
 
       {/* Контент модалки с анимацией */}
       <div
-        className={`bg-grey-16 relative z-10 flex max-h-[90vh] w-full max-w-[83vw] flex-col gap-[10px] rounded-[48px] p-12 backdrop-blur-sm transition-all duration-300 ${
+        className={`bg-grey-16 relative z-10 flex max-h-[97vh] w-full max-w-[83vw] flex-col gap-[10px] overflow-y-auto rounded-[48px] p-12 backdrop-blur-sm transition-all duration-300 ${
           isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-row justify-end">
-          <div
-            className="bg-grey-16 flex cursor-pointer justify-center rounded-4xl p-[23px] transition-colors hover:bg-gray-700"
-            onClick={onClose}
-          >
-            <Icon type="close" size={18} />
+        {haveCloseBtn && (
+          <div className="flex flex-row justify-end">
+            <div
+              className="bg-grey-16 flex cursor-pointer justify-center rounded-4xl p-[23px] transition-colors hover:bg-gray-700"
+              onClick={onClose}
+            >
+              <Icon type="close" size={18} />
+            </div>
           </div>
-        </div>
+        )}
         {children}
       </div>
     </div>

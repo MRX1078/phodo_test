@@ -4,3 +4,4 @@ export * from './Button.tsx';
 export * from './Card.tsx';
 export * from './FileInput.tsx';
 export * from './ImageModal.tsx';
+export * from './SumComponent.tsx';

@@ -13,7 +13,7 @@ export const ErrorPage: React.FC = () => {
       <h1 className="text-3xl font-bold">404 {t('page404.title')}</h1>
       <p className="text-xl font-normal">{t('page404.description')}</p>
 
-      <Button color="primary" onPress={() => window.history.back()} className="w-auto">
+      <Button color="primary" onClick={() => window.history.back()} className="w-auto">
         {t('goBack')}
       </Button>
     </div>

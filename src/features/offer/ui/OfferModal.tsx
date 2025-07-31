@@ -8,11 +8,12 @@ import {
   ScanFormat,
   ServiceType,
 } from '@shared/types';
-import { Button, FileInput } from '@shared/ui';
+import { Button, FileInput, Icon, SumComponent } from '@shared/ui';
 import { Modal } from '@shared/ui/Modal';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useOfferModal } from '../model/useOfferModal'; // Путь к вашему хуку
+import { useOfferModal } from '../model/useOfferModal';
+import { useNavigate } from 'react-router';
 
 interface OfferModalProps {
   onClose: () => void;
@@ -28,6 +29,7 @@ export const OfferModal: React.FC<OfferModalProps> = ({
   machineId,
 }) => {
   const { t } = useTranslation('common');
+  const navigate = useNavigate();
   const {
     selectedColor,
     setSelectedColor,
@@ -42,6 +44,9 @@ export const OfferModal: React.FC<OfferModalProps> = ({
     totalPrice,
     loading,
     getCartData,
+    priceDetails,
+    filePrices,
+    clearState,
   } = useOfferModal({ service, machineId });
 
   const getAvailableFormats = useMemo(() => {
@@ -75,17 +80,14 @@ export const OfferModal: React.FC<OfferModalProps> = ({
       // Сохраняем в localStorage
       const cart = JSON.parse(localStorage.getItem('cart') || '[]');
       cart.push({
-        service,
-        machineId,
-        files: cartData,
-        totalPrice,
-        timestamp: new Date().toISOString(),
+        ...cartData,
       });
       localStorage.setItem('cart', JSON.stringify(cart));
-
-      onClose();
+      clearState();
+      navigate('/cart');
     }
   };
+
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className="flex flex-col items-center gap-12">
@@ -94,63 +96,68 @@ export const OfferModal: React.FC<OfferModalProps> = ({
         {/* Секция загрузки файлов */}
         <div className="bg-grey-16 flex w-full flex-col gap-6 rounded-2xl px-6 py-5 backdrop-blur-sm">
           <h4 className="text-2xl">{t('offer.modal.upload.title')}</h4>
-          <FileInput onFilesChange={() => handleFilesChange} multiple />
+          <FileInput
+            onFilesChange={handleFilesChange}
+            multiple={
+              service === ServiceType.document_print ||
+              service === ServiceType.copy ||
+              service === ServiceType.scan
+            }
+          />
+
           {/* Список загруженных файлов */}
           {files.length > 0 && (
             <div className="mt-4">
               <ul className="space-y-3">
                 {files.map((file) => (
-                  <li
-                    key={file.id}
-                    className="flex items-center justify-between rounded-lg bg-gray-100 p-3"
-                  >
-                    <div className="flex w-full items-center gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium">
+                  <li key={file.id} className="flex items-center justify-between">
+                    <div className="bg-gray-16 flex w-full flex-row items-center justify-between rounded-lg py-3 pr-5 pl-6 backdrop-blur-sm">
+                      <div className="flex min-w-0 flex-row items-center gap-2">
+                        <Icon
+                          type="eye"
+                          size={28}
+                          onClick={() => window.open(file.url, '_blank')}
+                        />
+                        <div className="max-w-[260px] truncate font-medium">
                           {file.file.name}
                           {file.uploading && (
                             <span className="ml-2 text-blue-500">(Uploading...)</span>
                           )}
                           {file.error && (
                             <span className="ml-2 text-red-500">
-                              (Error: {file.error})
+                              (Ошибка: {file.error})
                             </span>
                           )}
                         </div>
-                        {file.pagesCount && (
-                          <div className="text-sm text-gray-500">
-                            Pages: {file.pagesCount}
-                          </div>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => changeFileCopies(file.id, file.copies - 1)}
                           disabled={file.copies <= 1 || file.uploading}
-                          className="rounded p-1 hover:bg-gray-200 disabled:opacity-50"
+                          className="bg-grey-16 flex h-7 w-7 shrink-0 items-center justify-center rounded-4xl backdrop-blur-sm disabled:opacity-50"
                         >
-                          <span className="text-lg">−</span>
+                          <Icon type="minus" size={12} />
                         </button>
                         <span className="w-8 text-center">{file.copies}</span>
                         <button
                           onClick={() => changeFileCopies(file.id, file.copies + 1)}
                           disabled={file.uploading}
-                          className="rounded p-1 hover:bg-gray-200 disabled:opacity-50"
+                          className="bg-grey-16 flex h-7 w-7 shrink-0 items-center justify-center rounded-4xl backdrop-blur-sm disabled:opacity-50"
                         >
-                          <span className="text-lg">+</span>
+                          <Icon type="plus" size={12} className="color-white" />
                         </button>
                       </div>
-
-                      <button
-                        onClick={() => removeFile(file.id)}
-                        disabled={file.uploading}
-                        className="ml-3 text-red-500 hover:text-red-700 disabled:opacity-50"
-                        aria-label="Remove file"
-                      >
-                        <span className="text-lg">×</span>
-                      </button>
                     </div>
+
+                    <button
+                      onClick={() => removeFile(file.id)}
+                      disabled={file.uploading}
+                      className="ml-3 text-red-500 hover:text-red-700 disabled:opacity-50"
+                      aria-label="Remove file"
+                    >
+                      <Icon type="trash" size={28} />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -195,19 +202,21 @@ export const OfferModal: React.FC<OfferModalProps> = ({
               </div>
             </div>
           </div>
+
           {/* Чекбокс для двусторонней печати */}
-          <div className="bg-grey-16 flex items-center gap-3 rounded-2xl px-6 py-4 backdrop-blur-sm">
-            <input
-              type="checkbox"
+          <div
+            className={`bg-grey-16 flex items-center gap-3 rounded-2xl px-6 py-4 backdrop-blur-sm ${duplex ? 'ring-2 ring-white' : ''}`}
+            onClick={() => setDuplex(!duplex)}
+          >
+            <div
               id="duplex"
-              checked={duplex}
-              onChange={(e) => setDuplex(e.target.checked)}
-              className="h-5 w-5 rounded"
+              className={`bg-grey-16 h-5 w-5 rounded-4xl ${duplex ? 'bg-white' : ''}`}
             />
             <label htmlFor="duplex" className="text-lg">
               {t('offer.modal.duplex')}
             </label>
           </div>
+
           {/* Секция выбора формата */}
           {getAvailableFormats.length > 0 && (
             <div className="bg-grey-16 flex flex-col gap-6 rounded-2xl px-6 py-5 backdrop-blur-sm">
@@ -236,11 +245,17 @@ export const OfferModal: React.FC<OfferModalProps> = ({
           )}
         </div>
 
-        {/* Кнопка с итоговой ценой */}
         <div className="flex w-full flex-col gap-4">
+          <SumComponent
+            sum={totalPrice}
+            items={files.map((file) => ({
+              name: file.file.name || '',
+              price: filePrices[file.id] || 0,
+            }))}
+          />
           <Button
             color="primary"
-            className="py-4 text-xl"
+            className="text-xl"
             onClick={handleOffer}
             disabled={
               loading ||
@@ -250,9 +265,7 @@ export const OfferModal: React.FC<OfferModalProps> = ({
               files.some((f) => f.uploading || f.error)
             }
           >
-            {loading
-              ? t('offer.modal.calculating')
-              : `${t('offer.modal.add_to_cart')}${totalPrice > 0 ? ` (${totalPrice} ₽)` : ''}`}
+            {loading ? t('offer.modal.calculating') : t('offer.modal.add_to_cart')}
           </Button>
         </div>
       </div>

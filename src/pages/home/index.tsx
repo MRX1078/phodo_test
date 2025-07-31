@@ -1,3 +1,4 @@
+import { NewFeatures } from '@features/newFeatures';
 import { OfferModal } from '@features/offer';
 import { ServiceType } from '@shared/types';
 import { Button, Icon } from '@shared/ui';
@@ -11,55 +12,57 @@ interface ServiceItem {
   price?: number;
   service_type: ServiceType;
 }
+const SERVICES = [
+  {
+    id: 1,
+    name: 'blackWhite',
+    price: 48,
+    service_type: ServiceType.document_print,
+  },
+  {
+    id: 2,
+    name: 'color',
+    price: 48,
+    service_type: ServiceType.document_print,
+  },
+  {
+    id: 3,
+    name: 'copy',
+    price: 48,
+    service_type: ServiceType.copy,
+  },
+  {
+    id: 4,
+    name: 'photo_print',
+    price: 48,
+    service_type: ServiceType.photo_print,
+  },
+  {
+    id: 5,
+    name: 'scan',
+    price: 48,
+    service_type: ServiceType.scan,
+  },
+  {
+    id: 6,
+    name: 'photo_id',
+    price: 48,
+    service_type: ServiceType.photo_id,
+  },
+  {
+    id: 7,
+    name: 'polaroid_print',
+    price: 48,
+    service_type: ServiceType.polaroid_print,
+  },
+];
 export const HomePage: React.FC = () => {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
-  const [data, setData] = useState<ServiceItem[]>([
-    {
-      id: 1,
-      name: 'blackWhite',
-      price: 48,
-      service_type: ServiceType.document_print,
-    },
-    {
-      id: 2,
-      name: 'color',
-      price: 48,
-      service_type: ServiceType.document_print,
-    },
-    {
-      id: 3,
-      name: 'copy',
-      price: 48,
-      service_type: ServiceType.copy,
-    },
-    {
-      id: 4,
-      name: 'photo',
-      price: 48,
-      service_type: ServiceType.photo_print,
-    },
-    {
-      id: 5,
-      name: 'scan',
-      price: 48,
-      service_type: ServiceType.scan,
-    },
-    {
-      id: 6,
-      name: 'photo_id',
-      price: 48,
-      service_type: ServiceType.photo_id,
-    },
-    {
-      id: 7,
-      name: 'polaroid',
-      price: 48,
-      service_type: ServiceType.polaroid_print,
-    },
-  ]);
+
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+  const [isFeaturesModalOpen, setIsFeaturesModalOpen] = useState(false);
   const [rows, setRows] = useState<ServiceItem[][]>([]);
   const [selectedService, setSelectedService] = useState<ServiceType>(
     ServiceType.document_print,
@@ -69,16 +72,16 @@ export const HomePage: React.FC = () => {
     let currentIndex = 0;
     let rowIndex = 0;
 
-    while (currentIndex < data.length) {
+    while (currentIndex < SERVICES.length) {
       const isEvenRow = rowIndex % 2 === 1;
       const itemsPerRow = isEvenRow ? 3 : 2;
-      newRows.push(data.slice(currentIndex, currentIndex + itemsPerRow));
+      newRows.push(SERVICES.slice(currentIndex, currentIndex + itemsPerRow));
       currentIndex += itemsPerRow;
       rowIndex++;
     }
 
     setRows(newRows);
-  }, [data]);
+  }, [SERVICES]);
   const handleSelectService = (service: ServiceType) => {
     setSelectedService(service);
     setIsInfoModalOpen(true);
@@ -94,11 +97,17 @@ export const HomePage: React.FC = () => {
           <div className="light-grad flex h-[52px] w-56 items-center justify-start rounded-3xl border-black p-5">
             <p className="text-base font-normal text-white">{t('home.nav.now')}</p>
           </div>
-          <div className="bg-grey-16 flex h-[52px] w-56 items-center justify-between rounded-3xl border-black p-5 opacity-48">
+          <div
+            className="bg-grey-16 flex h-[52px] w-56 items-center justify-between rounded-3xl border-black p-5 opacity-48"
+            onClick={() => setIsFeaturesModalOpen(true)}
+          >
             <p className="text-base font-normal text-white">{t('home.nav.services')}</p>
             <Icon type="lock" size={16} />
           </div>
-          <div className="bg-grey-16 flex h-[52px] w-56 items-center justify-between rounded-3xl border-black p-5 opacity-48">
+          <div
+            className="bg-grey-16 flex h-[52px] w-56 items-center justify-between rounded-3xl border-black p-5 opacity-48"
+            onClick={() => setIsFeaturesModalOpen(true)}
+          >
             <p className="text-base font-normal text-white">{t('home.nav.editors')}</p>
             <Icon type="lock" size={16} />
           </div>
@@ -135,8 +144,8 @@ export const HomePage: React.FC = () => {
       <div className="relative bottom-0 left-0 flex flex-row items-center">
         <img src="/mockup.png" alt="home" />
         <p className="text-[20px] font-normal">
-          Используй <br /> приложение & <br />
-          печатай выгодно!
+          {t('home.banner.1')} <br />{t('home.banner.sub1')} <br />
+          {t('home.banner.sub2')}
         </p>
       </div>
       <Modal
@@ -183,10 +192,14 @@ export const HomePage: React.FC = () => {
         </div>
       </Modal>
       <OfferModal
-        machineId={1}
+        machineId={2}
         isOpen={isOfferModalOpen}
         onClose={() => setIsOfferModalOpen(false)}
         service={selectedService}
+      />
+      <NewFeatures
+        isOpen={isFeaturesModalOpen}
+        onClose={() => setIsFeaturesModalOpen(false)}
       />
     </>
   );

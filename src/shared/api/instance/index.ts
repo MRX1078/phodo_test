@@ -2,7 +2,7 @@ import axios from 'axios';
 import cookies from 'js-cookie';
 const apiInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 10000,
+  timeout: 10000000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -11,7 +11,7 @@ const apiInstance = axios.create({
 // Интерсептор для добавления токена авторизации
 apiInstance.interceptors.request.use((config) => {
   const token = cookies.get('token');
-  if (token && config.headers) {
+  if (config.headers) {
     config.headers.Authorization = `Bearer ${import.meta.env.VITE_API_TOKEN}`;
   }
   return config;
@@ -19,7 +19,7 @@ apiInstance.interceptors.request.use((config) => {
 
 // Интерсептор для обработки ошибок
 apiInstance.interceptors.response.use(
-  (response) => response,
+  (response) => response.data,
   (error) => {
     const errorMessage = error.response?.data?.message || 'Network error';
     return Promise.reject(new Error(errorMessage));

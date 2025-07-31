@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { pricesApi, filesApi } from '@shared/api';
+import { servicesApi, filesApi } from '@shared/api';
 import {
   ServiceType,
   PrintColor,
@@ -12,7 +12,7 @@ import {
   FileData,
   Parameters,
 } from '@shared/types';
-import { CalculatePriceRequest } from '@shared/api/prices/types';
+import { CalculateServiceRequest } from '@shared/api/services/types';
 export interface UploadedFile {
   id: number;
   file: File;
@@ -20,6 +20,7 @@ export interface UploadedFile {
   pagesCount?: number;
   uploading: boolean;
   error?: string;
+  url?: string;
 }
 
 interface UseOfferModalProps {
@@ -40,25 +41,15 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
   >(undefined);
   const [duplex, setDuplex] = useState<boolean>(false);
   const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [pricePerPage, setPricePerPage] = useState<number>(0);
   const [totalPrice, setTotalPrice] = useState<number>(0);
+  const [priceDetails, setPriceDetails] = useState<any>(null);
+  const [filePrices, setFilePrices] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Рассчитываем общее количество страниц
-  const totalPages = useMemo(() => {
-    return files.reduce((sum, file) => {
-      if (file.pagesCount) {
-        return sum + file.pagesCount * file.copies;
-      }
-      return sum;
-    }, 0);
-  }, [files]);
-
   // Загружаем файлы на сервер
   const uploadFiles = useCallback(async (filesToUpload: File[]) => {
     const newFiles: UploadedFile[] = filesToUpload.map((file) => ({
-      id: Date.now(), // временный ID
+      id: Date.now() + Math.random(), // временный ID
       file,
       copies: 1,
       uploading: true,
@@ -68,7 +59,7 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
 
     try {
       const response = await filesApi.upload(filesToUpload);
-
+      console.log(response);
       if (response.status === 'success') {
         setFiles((prevFiles) =>
           prevFiles.map((file) => {
@@ -82,6 +73,7 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
                 id: uploadedFile.file_id,
                 pagesCount: uploadedFile.pages_count,
                 uploading: false,
+                url: uploadedFile.preview_pdf_url,
               };
             }
             return file;
@@ -132,12 +124,27 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
   const removeFile = useCallback((id: number) => {
     setFiles((prevFiles) => prevFiles.filter((file) => file.id !== id));
   }, []);
-
+  const clearState = () => {
+    setSelectedColor(undefined);
+    setSelectedFormat(undefined);
+    setDuplex(false);
+    setFiles([]);
+    setTotalPrice(0);
+    setPriceDetails(null);
+    setLoading(false);
+    setError(null);
+  };
   // Расчет стоимости при изменении параметров
   useEffect(() => {
-    const calculatePrice = async () => {
-      if (!selectedColor || !selectedFormat || totalPages === 0) {
+    const calculateService = async () => {
+      // Проверяем необходимые условия для расчета
+      if (!selectedColor || !selectedFormat || files.length === 0) {
         setTotalPrice(0);
+        return;
+      }
+
+      // Проверяем что все файлы загружены
+      if (files.some((f) => f.uploading || !f.pagesCount || f.error)) {
         return;
       }
 
@@ -145,20 +152,33 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
       setError(null);
 
       try {
-        const request: CalculatePriceRequest = {
+        // Формируем данные для запроса
+        const requestData: CalculateServiceRequest = {
           machine_id: machineId,
           service_type: service,
-          format: selectedFormat,
-          color: selectedColor,
-          duplex,
-          total_pages: totalPages,
+          files: files.map((file) => ({
+            file_id: file.id.toString(),
+            pages: 'all', // или можно указать конкретные страницы
+            total_pages: file.pagesCount || 0,
+            copies: file.copies,
+            parameters: {
+              format: selectedFormat,
+              color: selectedColor,
+              duplex,
+            },
+          })),
         };
 
-        const response = await pricesApi.calculate(request);
+        const response = await servicesApi.calculate(requestData);
 
         if (response.status === 'success') {
-          setPricePerPage(response.data.price_per_page);
-          setTotalPrice(response.data.price_per_page * totalPages);
+          setTotalPrice(response.data.total_price);
+          setPriceDetails(response.data);
+          const newFilePrices = { ...filePrices };
+          response.data.files.forEach((file) => {
+            newFilePrices[file.file_id] = file.total_price;
+          });
+          setFilePrices(newFilePrices);
         } else {
           setError(response.details || 'Failed to calculate price');
         }
@@ -170,26 +190,38 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
       }
     };
 
-    calculatePrice();
-  }, [selectedColor, selectedFormat, duplex, totalPages, machineId, service]);
+    calculateService();
+  }, [files, selectedColor, selectedFormat, duplex, machineId, service]);
 
   // Формируем данные для корзины
   const getCartData = useCallback(() => {
-    return files.map(
-      (file) =>
-        ({
-          file_id: file.id,
-          pages: 'all', // или можно указать конкретные страницы
-          total_pages: file.pagesCount || 0,
-          copies: file.copies,
-          parameters: {
-            format: selectedFormat!,
-            color: selectedColor!,
-            duplex,
-          },
-        }) as FileData,
-    );
-  }, [files, selectedColor, selectedFormat, duplex]);
+    return {
+      service,
+      machineId,
+      files: files.map((file) => ({
+        file_id: file.file.name,
+        pages: 'all',
+        total_pages: file.pagesCount || 0,
+        copies: file.copies,
+        parameters: {
+          format: selectedFormat!,
+          color: selectedColor!,
+          duplex,
+        },
+      })),
+      totalPrice,
+      priceDetails,
+    };
+  }, [
+    files,
+    selectedColor,
+    selectedFormat,
+    duplex,
+    totalPrice,
+    priceDetails,
+    service,
+    machineId,
+  ]);
 
   return {
     selectedColor,
@@ -202,11 +234,12 @@ export const useOfferModal = ({ service, machineId }: UseOfferModalProps) => {
     addFiles,
     changeFileCopies,
     removeFile,
-    totalPages,
-    pricePerPage,
     totalPrice,
     loading,
     error,
     getCartData,
+    clearState,
+    filePrices,
+    priceDetails,
   };
 };

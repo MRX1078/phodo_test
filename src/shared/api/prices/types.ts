@@ -3,6 +3,7 @@ import { SuccessResponse, ErrorResponse, ServiceType, Parameters } from '@shared
 export interface CalculatePriceRequest extends Parameters {
   machine_id: number;
   service_type: ServiceType;
+  total_pages: number;
 }
 
 export interface PriceCalculationData extends Parameters {
