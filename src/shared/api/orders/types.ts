@@ -1,7 +1,9 @@
 import { SuccessResponse, ErrorResponse, ServiceType, FileData } from '@shared/types';
 
-
-interface OrderData {}
+interface OrderData {
+  order_number: string;
+  payload: string;
+}
 export type Order = SuccessResponse<OrderData> | ErrorResponse;
 export interface CalculateOrderRequest {
   machine_id: number;

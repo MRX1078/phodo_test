@@ -22,6 +22,10 @@ const ordersApi = {
   createFromMachine: (data: CreateOrderRequest): Promise<Order> => {
     return apiInstance.post('/api/orders/create-from-machine', data);
   },
+
+  imitatePay: (data: string): Promise<{}> => {
+    return apiInstance.post(`/api/orders/test-pay-from-machine?order_number=${data}`);
+  },
 };
 
 export { ordersApi };

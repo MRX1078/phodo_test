@@ -80,6 +80,7 @@ export const OfferModal: React.FC<OfferModalProps> = ({
       // Сохраняем в localStorage
       const cart = JSON.parse(localStorage.getItem('cart') || '[]');
       cart.push({
+        id: Date.now(),
         ...cartData,
       });
       localStorage.setItem('cart', JSON.stringify(cart));

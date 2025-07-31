@@ -1,8 +1,6 @@
-import { NewFeatures } from '@features/newFeatures';
-import { OfferModal } from '@features/offer';
+import { PayModal } from '@features/payModal';
 import { FileData, ServiceType } from '@shared/types';
 import { Button, Icon, SumComponent } from '@shared/ui';
-import { Modal } from '@shared/ui/Modal';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -13,6 +11,7 @@ interface ServiceItem {
   service_type: ServiceType;
 }
 interface CartItem {
+  id: number;
   service: ServiceType;
   machineId: number;
   files: FileData[];
@@ -23,13 +22,7 @@ export const CartPage: React.FC = () => {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
 
-  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
-  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
-  const [isFeaturesModalOpen, setIsFeaturesModalOpen] = useState(false);
-  const [rows, setRows] = useState<ServiceItem[][]>([]);
-  const [selectedService, setSelectedService] = useState<ServiceType>(
-    ServiceType.document_print,
-  );
+  const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   useEffect(() => {
     const cartData = localStorage.getItem('cart');
@@ -37,13 +30,14 @@ export const CartPage: React.FC = () => {
       setCart(JSON.parse(cartData));
     }
   }, []);
-  const handleSelectService = (service: ServiceType) => {
-    setSelectedService(service);
-    setIsInfoModalOpen(true);
+
+  const handleGoPay = () => {
+    setIsPayModalOpen(false);
   };
-  const handleGoOffer = () => {
-    setIsInfoModalOpen(false);
-    setIsOfferModalOpen(true);
+  const deleteCartItem = (id: number) => {
+    const updatedCart = cart.filter((item) => item.id !== id);
+    setCart(updatedCart);
+    localStorage.setItem('cart', JSON.stringify(updatedCart));
   };
   return (
     <>
@@ -62,10 +56,7 @@ export const CartPage: React.FC = () => {
               className="bg-grey-16 flex h-[215px] w-[218px] flex-col items-start justify-between gap-[75px] rounded-2xl p-5 ring ring-white backdrop-blur-sm"
               onClick={() => navigate('/home')}
             >
-              <h4 className="w-[243px] text-2xl">
-                Добавить <br />
-                еще услуги
-              </h4>
+              <h4 className="w-[150px] text-2xl">{t('cart.addServices')}</h4>
               <div className="flex h-12! w-12! shrink-0 items-center justify-center rounded-4xl bg-white backdrop-blur-sm">
                 <Icon type="plus" size={16} color="#746A93" />
               </div>
@@ -73,7 +64,10 @@ export const CartPage: React.FC = () => {
             {cart &&
               cart.length > 0 &&
               cart.map((item) => (
-                <div className="bg-grey-16 flex h-[215px] w-[218px] flex-col items-start justify-between rounded-2xl p-5 backdrop-blur-sm">
+                <div
+                  className="bg-grey-16 flex h-[215px] w-[218px] flex-col items-start justify-between rounded-2xl p-5 backdrop-blur-sm"
+                  key={item.id}
+                >
                   <div>
                     <h4 className="w-[200px] text-2xl text-wrap">
                       {t('home.services.' + item.service)}
@@ -82,7 +76,10 @@ export const CartPage: React.FC = () => {
                       {item.files.length} файла / {item.totalPrice} ₽
                     </p>
                   </div>
-                  <div className="bg-grey-16 flex h-12! w-12! shrink-0 items-center justify-center rounded-4xl backdrop-blur-sm">
+                  <div
+                    className="bg-grey-16 flex h-12! w-12! shrink-0 items-center justify-center rounded-4xl backdrop-blur-sm"
+                    onClick={() => deleteCartItem(item.id)}
+                  >
                     <Icon type="trash" size={16} />
                   </div>
                 </div>
@@ -100,17 +97,10 @@ export const CartPage: React.FC = () => {
           <Button
             color="primary"
             className="text-xl"
-            onClick={() => navigate('/checkout')}
-            // disabled={
-            //   loading ||
-            //   !selectedColor ||
-            //   !selectedFormat ||
-            //   files.length === 0 ||
-            //   files.some((f) => f.uploading || f.error)
-            // }
+            onClick={() => setIsPayModalOpen(true)}
+            disabled={cart.length === 0}
           >
-            {/* {loading ? t('offer.modal.calculating') : t('offer.modal.add_to_cart')} */}
-            Оплатить
+            {t('cart.pay')}
           </Button>
         </div>
       </div>
@@ -123,6 +113,7 @@ export const CartPage: React.FC = () => {
           {t('home.banner.sub2')}
         </p>
       </div>
+      <PayModal isOpen={isPayModalOpen} onClose={() => setIsPayModalOpen(false)} />
     </>
   );
 };
