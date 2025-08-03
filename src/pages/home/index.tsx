@@ -1,29 +1,34 @@
 import { NewFeatures } from '@features/newFeatures';
 import { OfferModal } from '@features/offer';
-import { ServiceType } from '@shared/types';
+import { PrintColor, ServiceType } from '@shared/types';
 import { Button, Icon } from '@shared/ui';
 import { Modal } from '@shared/ui/Modal';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+
 interface ServiceItem {
   id: number;
   name: string;
   price?: number;
   service_type: ServiceType;
+  initialColor?: PrintColor;
 }
-const SERVICES = [
+
+const SERVICES: ServiceItem[] = [
   {
     id: 1,
     name: 'blackWhite',
     price: 48,
     service_type: ServiceType.document_print,
+    initialColor: PrintColor.bw,
   },
   {
     id: 2,
     name: 'color',
     price: 48,
     service_type: ServiceType.document_print,
+    initialColor: PrintColor.color,
   },
   {
     id: 3,
@@ -56,6 +61,7 @@ const SERVICES = [
     service_type: ServiceType.polaroid_print,
   },
 ];
+
 export const HomePage: React.FC = () => {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
@@ -67,6 +73,8 @@ export const HomePage: React.FC = () => {
   const [selectedService, setSelectedService] = useState<ServiceType>(
     ServiceType.document_print,
   );
+  const [initialColor, setInitialColor] = useState<PrintColor | null>(null);
+
   useEffect(() => {
     const newRows: ServiceItem[][] = [];
     let currentIndex = 0;
@@ -81,15 +89,24 @@ export const HomePage: React.FC = () => {
     }
 
     setRows(newRows);
-  }, [SERVICES]);
-  const handleSelectService = (service: ServiceType) => {
+  }, []);
+
+  const handleSelectService = (service: ServiceType, color?: PrintColor) => {
     setSelectedService(service);
+    setInitialColor(color || null);
     setIsInfoModalOpen(true);
   };
+
   const handleGoOffer = () => {
     setIsInfoModalOpen(false);
     setIsOfferModalOpen(true);
   };
+
+  const handleCloseInfoModal = () => {
+    setIsInfoModalOpen(false);
+    setInitialColor(null);
+  };
+
   return (
     <>
       <div className="flex h-full flex-col gap-8">
@@ -123,9 +140,9 @@ export const HomePage: React.FC = () => {
                 {row.map((item) => (
                   <div
                     key={item.id}
-                    className={`bg-grey-16 flex h-full flex-col items-start justify-start gap-4 rounded-3xl px-6 pt-5 font-normal`}
+                    className={`bg-grey-16 flex h-full cursor-pointer flex-col items-start justify-start gap-4 rounded-3xl px-6 pt-5 font-normal`}
                     style={{ flex: '1 0 0' }}
-                    onClick={() => handleSelectService(item.service_type)}
+                    onClick={() => handleSelectService(item.service_type, item.initialColor)}
                   >
                     <h4
                       className={`text-white ${row.length === 2 ? 'w-[262px] text-[40px]' : 'w-[170px] text-2xl'} wrap-normal`}
@@ -144,24 +161,15 @@ export const HomePage: React.FC = () => {
       <div className="relative bottom-0 left-0 flex flex-row items-center">
         <img src="/mockup.png" alt="home" />
         <p className="text-[20px] font-normal">
-          {t('home.banner.1')} <br />{t('home.banner.sub1')} <br />
+          {t('home.banner.1')} <br />
+          {t('home.banner.sub1')} <br />
           {t('home.banner.sub2')}
         </p>
       </div>
-      <Modal
-        isOpen={isInfoModalOpen}
-        onClose={() => {
-          setIsInfoModalOpen(false);
-          setSelectedService(ServiceType.document_print);
-        }}
-      >
+      <Modal isOpen={isInfoModalOpen} onClose={handleCloseInfoModal}>
         <div className="flex flex-col items-center gap-12">
           <div className="flex flex-col items-center gap-6">
-            <img
-              src="src/shared/assets/img/warn.png"
-              alt="preview"
-              className="h-32 w-32"
-            />
+            <img src="src/shared/assets/img/warn.png" alt="preview" className="h-32 w-32" />
             <h3 className="text-[40px] font-normal">{t('home.modal.title')}</h3>
           </div>
           <div className="flex flex-col gap-9 text-2xl font-normal">
@@ -196,6 +204,7 @@ export const HomePage: React.FC = () => {
         isOpen={isOfferModalOpen}
         onClose={() => setIsOfferModalOpen(false)}
         service={selectedService}
+        initialColor={initialColor}
       />
       <NewFeatures
         isOpen={isFeaturesModalOpen}

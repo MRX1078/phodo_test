@@ -1,9 +1,11 @@
 import { PayModal } from '@features/payModal';
 import { FileData, ServiceType } from '@shared/types';
 import { Button, Icon, SumComponent } from '@shared/ui';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react'; // <<< ИЗМЕНЕНИЕ: useRef больше не нужен
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+
+// Интерфейсы без изменений
 interface ServiceItem {
   id: number;
   name: string;
@@ -18,12 +20,15 @@ interface CartItem {
   totalPrice: number;
   priceDetails: any;
 }
+
 export const CartPage: React.FC = () => {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
 
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
+
+  // Этот хук, как и раньше, просто загружает данные при входе на страницу
   useEffect(() => {
     const cartData = localStorage.getItem('cart');
     if (cartData) {
@@ -31,14 +36,34 @@ export const CartPage: React.FC = () => {
     }
   }, []);
 
+  // <<< ИЗМЕНЕНИЕ: Мы полностью убрали useEffect, который следил за корзиной.
+  // Теперь редирект не будет происходить автоматически при загрузке.
+
   const handleGoPay = () => {
     setIsPayModalOpen(false);
   };
+
   const deleteCartItem = (id: number) => {
     const updatedCart = cart.filter((item) => item.id !== id);
     setCart(updatedCart);
     localStorage.setItem('cart', JSON.stringify(updatedCart));
+
+    // <<< ИЗМЕНЕНИЕ: Добавляем проверку и навигацию ПРЯМО СЮДА
+    // Если после удаления товара корзина опустела, перенаправляем.
+    if (updatedCart.length === 0) {
+      navigate('/home');
+    }
   };
+
+  const handleClearCart = () => {
+    // Очищаем состояние и хранилище
+    setCart([]);
+    localStorage.removeItem('cart');
+
+    // <<< ИЗМЕНЕНИЕ: Сразу же перенаправляем на главный экран
+    navigate('/home');
+  };
+
   return (
     <>
       <div className="flex h-full flex-col gap-8">
@@ -46,7 +71,11 @@ export const CartPage: React.FC = () => {
           <span className="flex w-full items-center justify-center text-[40px]">
             {t('cart.title')}
           </span>
-          <div className="bg-grey-16 flex h-16! w-16! shrink-0 items-center justify-center rounded-4xl backdrop-blur-sm">
+          <div
+            className="bg-grey-16 flex h-16! w-16! shrink-0 cursor-pointer items-center justify-center rounded-4xl backdrop-blur-sm"
+            // Обработчик остается тот же, но теперь логика внутри него
+            onClick={handleClearCart}
+          >
             <Icon type="trash" size={24} />
           </div>
         </div>
@@ -77,7 +106,7 @@ export const CartPage: React.FC = () => {
                     </p>
                   </div>
                   <div
-                    className="bg-grey-16 flex h-12! w-12! shrink-0 items-center justify-center rounded-4xl backdrop-blur-sm"
+                    className="bg-grey-16 flex h-12! w-12! shrink-0 cursor-pointer items-center justify-center rounded-4xl backdrop-blur-sm"
                     onClick={() => deleteCartItem(item.id)}
                   >
                     <Icon type="trash" size={16} />

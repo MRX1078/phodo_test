@@ -2,7 +2,7 @@ import { Header } from '@widgets/header';
 import React, { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 export const AppLayout: React.FC = () => {
-  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
+const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
 
   return (
     <div className="flex h-screen w-full">
